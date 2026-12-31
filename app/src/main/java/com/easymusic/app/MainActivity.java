@@ -744,8 +744,7 @@ public class MainActivity extends Activity {
         if (isMuted) {
             imgBtnMute.setImageResource(R.drawable.ic_ctrl_mute_on);
             btnMuteClassic.setBackgroundResource(R.drawable.btn_mute_active);
-            btnMuteClassic.setText("MUTE
-ACTIVO");
+            btnMuteClassic.setText("MUTE\nACTIVO");
             btnMuteClassic.setTextColor(0xFFFFD4DC);
         } else {
             imgBtnMute.setImageResource(R.drawable.ic_ctrl_mute_off);

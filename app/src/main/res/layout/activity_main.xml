@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#090E17"
+    android:keepScreenOn="true">
+
+    <!-- PANTALLA PRINCIPAL DEL REPRODUCTOR -->
+    <LinearLayout
+        android:id="@+id/playerContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <!-- FRANJA SUPERIOR: Info de pista + Boton adaptable de Lista / Carpetas -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="42"
+            android:background="@drawable/bg_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="@dimen/card_padding">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingRight="@dimen/screen_padding">
+
+                <TextView
+                    android:id="@+id/txtStatusBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="LISTO PARA REPRODUCIR"
+                    android:textColor="#38BDF8"
+                    android:textSize="@dimen/text_status_badge"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtSongTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="marquee"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:marqueeRepeatLimit="marquee_forever"
+                    android:scrollHorizontally="true"
+                    android:singleLine="true"
+                    android:text="Pulsa CARPETAS para elegir música"
+                    android:textColor="#F8FAFC"
+                    android:textSize="@dimen/text_song_title"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtFolderInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="Sin carpeta seleccionada"
+                    android:textColor="#94A3B8"
+                    android:textSize="@dimen/text_folder_info" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnOpenBrowser"
+                android:layout_width="@dimen/btn_browser_width"
+                android:layout_height="match_parent"
+                android:background="@drawable/btn_folder"
+                android:text="CARPETAS&#10;/ LISTA"
+                android:textColor="#FFFFFF"
+                android:textSize="@dimen/text_btn_browser"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- FRANJA CENTRAL: Tiempos grandes y barra deslizante -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="18"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp">
+
+            <TextView
+                android:id="@+id/txtCurrentTime"
+                android:layout_width="@dimen/time_label_width"
+                android:layout_height="wrap_content"
+                android:gravity="left"
+                android:text="00:00"
+                android:textColor="#E2E8F0"
+                android:textSize="@dimen/text_time"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/seekBar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="1000"
+                android:paddingTop="@dimen/seekbar_v_padding"
+                android:paddingBottom="@dimen/seekbar_v_padding" />
+
+            <TextView
+                android:id="@+id/txtTotalTime"
+                android:layout_width="@dimen/time_label_width"
+                android:layout_height="wrap_content"
+                android:gravity="right"
+                android:text="00:00"
+                android:textColor="#94A3B8"
+                android:textSize="@dimen/text_time"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- FRANJA INFERIOR: 5 Botones gigantes escalables -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="40"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnPrev"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginRight="@dimen/btn_gap"
+                android:layout_weight="1"
+                android:background="@drawable/btn_nav"
+                android:text="|&#9664;&#9664;&#10;ANT."
+                android:textColor="#F8FAFC"
+                android:textSize="@dimen/text_btn_transport"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnPlay"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginRight="@dimen/btn_gap"
+                android:layout_weight="1.15"
+                android:background="@drawable/btn_play"
+                android:text="&#9654;&#10;PLAY"
+                android:textColor="#052E16"
+                android:textSize="@dimen/text_btn_play"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnPause"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginRight="@dimen/btn_gap"
+                android:layout_weight="1"
+                android:background="@drawable/btn_pause"
+                android:text="| |&#10;PAUSA"
+                android:textColor="#451A03"
+                android:textSize="@dimen/text_btn_transport"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnStop"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginRight="@dimen/btn_gap"
+                android:layout_weight="0.9"
+                android:background="@drawable/btn_stop"
+                android:text="&#9632;&#10;STOP"
+                android:textColor="#FFFFFF"
+                android:textSize="@dimen/text_btn_transport"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnNext"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/btn_nav"
+                android:text="&#9654;&#9654;|&#10;SIG."
+                android:textColor="#F8FAFC"
+                android:textSize="@dimen/text_btn_transport"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- SELECTOR DE CARPETAS Y CANCIONES A PANTALLA COMPLETA -->
+    <LinearLayout
+        android:id="@+id/browserOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_overlay"
+        android:clickable="true"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding"
+        android:visibility="gone">
+
+        <!-- Cabecera del explorador -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/browser_header_height"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnAllSongs"
+                android:layout_width="@dimen/browser_tab_width"
+                android:layout_height="match_parent"
+                android:layout_marginRight="@dimen/btn_gap"
+                android:background="@drawable/btn_nav"
+                android:text="TODAS"
+                android:textColor="#38BDF8"
+                android:textSize="@dimen/text_browser_tab"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnFoldersMode"
+                android:layout_width="@dimen/browser_tab_width"
+                android:layout_height="match_parent"
+                android:layout_marginRight="@dimen/screen_padding"
+                android:background="@drawable/btn_nav"
+                android:text="CARPETAS"
+                android:textColor="#F8FAFC"
+                android:textSize="@dimen/text_browser_tab"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtBrowserHeader"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text="Biblioteca musical"
+                android:textColor="#E2E8F0"
+                android:textSize="@dimen/text_browser_header"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnCloseBrowser"
+                android:layout_width="@dimen/browser_close_width"
+                android:layout_height="match_parent"
+                android:background="@drawable/btn_stop"
+                android:text="VOLVER"
+                android:textColor="#FFFFFF"
+                android:textSize="@dimen/text_browser_tab"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ListView
+            android:id="@+id/listBrowser"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/btn_gap"
+            android:layout_weight="1"
+            android:cacheColorHint="#00000000"
+            android:divider="#1E293B"
+            android:dividerHeight="3dp"
+            android:fadeScrollbars="false"
+            android:scrollbarSize="12dp" />
+    </LinearLayout>
+
+</FrameLayout>

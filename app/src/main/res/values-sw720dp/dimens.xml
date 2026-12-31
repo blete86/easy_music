@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding">26dp</dimen>
+    <dimen name="card_padding">28dp</dimen>
+    <dimen name="card_radius">26dp</dimen>
+    <dimen name="btn_gap">16dp</dimen>
+
+    <dimen name="text_status_badge">22sp</dimen>
+    <dimen name="text_song_title">44sp</dimen>
+    <dimen name="text_folder_info">26sp</dimen>
+
+    <dimen name="btn_browser_width">290dp</dimen>
+    <dimen name="text_btn_browser">28sp</dimen>
+
+    <dimen name="time_label_width">118dp</dimen>
+    <dimen name="text_time">32sp</dimen>
+    <dimen name="seekbar_v_padding">18dp</dimen>
+
+    <dimen name="text_btn_transport">34sp</dimen>
+    <dimen name="text_btn_play">38sp</dimen>
+
+    <dimen name="browser_header_height">104dp</dimen>
+    <dimen name="browser_tab_width">230dp</dimen>
+    <dimen name="browser_close_width">210dp</dimen>
+    <dimen name="text_browser_tab">26sp</dimen>
+    <dimen name="text_browser_header">30sp</dimen>
+
+    <dimen name="list_item_min_height">112dp</dimen>
+    <dimen name="list_item_h_padding">28dp</dimen>
+    <dimen name="list_item_v_padding">20dp</dimen>
+    <dimen name="list_icon_width">76dp</dimen>
+    <dimen name="text_list_icon">40sp</dimen>
+    <dimen name="text_list_title">32sp</dimen>
+    <dimen name="text_list_subtitle">22sp</dimen>
+</resources>

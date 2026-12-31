@@ -2,10 +2,12 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#080D18"
+    android:background="@drawable/bg_app_gradient"
     android:keepScreenOn="true">
 
-    <!-- PANTALLA PRINCIPAL EASYMUSIC -->
+    <!-- ========================================================= -->
+    <!-- 1. MODO NORMAL: SALPICADERO CON CONTROLES GRANDES         -->
+    <!-- ========================================================= -->
     <LinearLayout
         android:id="@+id/playerContainer"
         android:layout_width="match_parent"
@@ -13,22 +15,24 @@
         android:orientation="vertical"
         android:padding="@dimen/screen_padding">
 
-        <!-- FRANJA SUPERIOR: Logo EasyMusic + Pista actual + Boton gigante de Carpetas/Lista -->
+        <!-- FRANJA SUPERIOR: Logo + Cancion + Mute + Carpeta + Configuracion -->
         <LinearLayout
+            android:id="@+id/headerCard"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="43"
+            android:layout_weight="42"
             android:background="@drawable/bg_card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="@dimen/card_padding">
 
+            <!-- Bloque izquierdo: Logo EasyMusic + Estado + Titulo + Carpeta/Artista -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:paddingRight="@dimen/screen_padding">
+                android:paddingRight="@dimen/btn_gap">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -49,7 +53,7 @@
                         android:id="@+id/txtStatusBadge"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginLeft="10dp"
+                        android:layout_marginLeft="8dp"
                         android:layout_weight="1"
                         android:ellipsize="end"
                         android:singleLine="true"
@@ -70,7 +74,7 @@
                     android:marqueeRepeatLimit="marquee_forever"
                     android:scrollHorizontally="true"
                     android:singleLine="true"
-                    android:text="Pulsa CARPETAS para elegir música"
+                    android:text="Pulsa Carpeta para elegir música"
                     android:textColor="#F8FAFC"
                     android:textSize="@dimen/text_song_title"
                     android:textStyle="bold" />
@@ -87,22 +91,86 @@
                     android:textSize="@dimen/text_folder_info" />
             </LinearLayout>
 
-            <Button
-                android:id="@+id/btnOpenBrowser"
-                android:layout_width="@dimen/btn_browser_width"
+            <!-- Controles superiores TEMA ICONOS LOGO (Sin bordes: Mute + Carpeta) -->
+            <LinearLayout
+                android:id="@+id/topIconsCluster"
+                android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:background="@drawable/btn_folder"
-                android:text="CARPETAS&#10;/ LISTA"
-                android:textColor="#041322"
-                android:textSize="@dimen/text_btn_browser"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/imgBtnMute"
+                    android:layout_width="@dimen/top_icon_btn_size"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="4dp"
+                    android:background="@drawable/bg_icon_borderless"
+                    android:contentDescription="Silenciar"
+                    android:padding="4dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_ctrl_mute_off" />
+
+                <ImageButton
+                    android:id="@+id/imgBtnFolder"
+                    android:layout_width="@dimen/top_icon_btn_size"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="4dp"
+                    android:background="@drawable/bg_icon_borderless"
+                    android:contentDescription="Carpetas y Lista"
+                    android:padding="4dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_ctrl_folder" />
+            </LinearLayout>
+
+            <!-- Controles superiores TEMA CLASICO (Con recuadros: Mute + Carpeta) -->
+            <LinearLayout
+                android:id="@+id/topClassicCluster"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/btnMuteClassic"
+                    android:layout_width="@dimen/btn_mute_classic_width"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="@dimen/btn_gap"
+                    android:background="@drawable/btn_nav"
+                    android:text="MUTE"
+                    android:textColor="#00E5FF"
+                    android:textSize="@dimen/text_btn_browser"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnOpenBrowser"
+                    android:layout_width="@dimen/btn_browser_width"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="@dimen/btn_gap"
+                    android:background="@drawable/btn_folder"
+                    android:text="CARPETAS&#10;/ LISTA"
+                    android:textColor="#031824"
+                    android:textSize="@dimen/text_btn_browser"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Boton pequeño de Configuracion -->
+            <ImageButton
+                android:id="@+id/imgBtnSettings"
+                android:layout_width="@dimen/settings_btn_size"
+                android:layout_height="@dimen/settings_btn_size"
+                android:background="@drawable/bg_icon_borderless"
+                android:contentDescription="Configuración"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_ctrl_settings" />
         </LinearLayout>
 
-        <!-- FRANJA CENTRAL: Tiempos grandes y barra de progreso -->
+        <!-- FRANJA CENTRAL: Tiempos y barra de progreso Cian -> Esmeralda -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="17"
+            android:layout_weight="16"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingLeft="6dp"
@@ -114,7 +182,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="left"
                 android:text="00:00"
-                android:textColor="#E2E8F0"
+                android:textColor="#00E5FF"
                 android:textSize="@dimen/text_time"
                 android:textStyle="bold" />
 
@@ -124,8 +192,13 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:max="1000"
+                android:maxHeight="@dimen/seekbar_max_height"
+                android:minHeight="@dimen/seekbar_max_height"
                 android:paddingTop="@dimen/seekbar_v_padding"
-                android:paddingBottom="@dimen/seekbar_v_padding" />
+                android:paddingBottom="@dimen/seekbar_v_padding"
+                android:progressDrawable="@drawable/seekbar_progress"
+                android:thumb="@drawable/seekbar_thumb"
+                android:thumbOffset="0dp" />
 
             <TextView
                 android:id="@+id/txtTotalTime"
@@ -138,75 +211,266 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- FRANJA INFERIOR: 5 Botones gigantes para uso seguro en el coche -->
-        <LinearLayout
+        <!-- FRANJA INFERIOR: Controles de reproduccion (2 Temas seleccionables) -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="40"
-            android:orientation="horizontal">
+            android:layout_weight="42">
 
-            <Button
-                android:id="@+id/btnPrev"
-                android:layout_width="0dp"
+            <!-- TEMA 1 (POR DEFECTO): ICONOS ESTILO LOGO SIN BORDES NI RECUADROS -->
+            <LinearLayout
+                android:id="@+id/transportIconsRow"
+                android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginRight="@dimen/btn_gap"
-                android:layout_weight="1"
-                android:background="@drawable/btn_nav"
-                android:text="|&#9664;&#9664;&#10;ANT."
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/imgBtnPrev"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_icon_borderless"
+                    android:contentDescription="Anterior"
+                    android:padding="@dimen/transport_icon_padding"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_ctrl_prev" />
+
+                <ImageButton
+                    android:id="@+id/imgBtnPlay"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1.22"
+                    android:background="@drawable/bg_icon_borderless"
+                    android:contentDescription="Play"
+                    android:padding="@dimen/transport_play_padding"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_ctrl_play" />
+
+                <ImageButton
+                    android:id="@+id/imgBtnPause"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_icon_borderless"
+                    android:contentDescription="Pausa"
+                    android:padding="@dimen/transport_icon_padding"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_ctrl_pause" />
+
+                <ImageButton
+                    android:id="@+id/imgBtnStop"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="0.95"
+                    android:background="@drawable/bg_icon_borderless"
+                    android:contentDescription="Stop"
+                    android:padding="@dimen/transport_icon_padding"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_ctrl_stop" />
+
+                <ImageButton
+                    android:id="@+id/imgBtnNext"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_icon_borderless"
+                    android:contentDescription="Siguiente"
+                    android:padding="@dimen/transport_icon_padding"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_ctrl_next" />
+            </LinearLayout>
+
+            <!-- TEMA 2: BOTONES CLASICOS CON RECUADRO (ESTETICA CIAN/ESMERALDA) -->
+            <LinearLayout
+                android:id="@+id/transportClassicRow"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/btnPrev"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="@dimen/btn_gap"
+                    android:layout_weight="1"
+                    android:background="@drawable/btn_nav"
+                    android:text="|&#9664;&#9664;&#10;ANT."
+                    android:textColor="#E2F8FF"
+                    android:textSize="@dimen/text_btn_transport"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnPlay"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="@dimen/btn_gap"
+                    android:layout_weight="1.15"
+                    android:background="@drawable/btn_play"
+                    android:text="&#9654;&#10;PLAY"
+                    android:textColor="#031D15"
+                    android:textSize="@dimen/text_btn_play"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnPause"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="@dimen/btn_gap"
+                    android:layout_weight="1"
+                    android:background="@drawable/btn_pause"
+                    android:text="| |&#10;PAUSA"
+                    android:textColor="#7CF3FF"
+                    android:textSize="@dimen/text_btn_transport"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnStop"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="@dimen/btn_gap"
+                    android:layout_weight="0.9"
+                    android:background="@drawable/btn_stop"
+                    android:text="&#9632;&#10;STOP"
+                    android:textColor="#FFE4E8"
+                    android:textSize="@dimen/text_btn_transport"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnNext"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/btn_nav"
+                    android:text="&#9654;&#9654;|&#10;SIG."
+                    android:textColor="#E2F8FF"
+                    android:textSize="@dimen/text_btn_transport"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- ========================================================= -->
+    <!-- 2. MODO PANTALLA COMPLETA (TRAS 5s): CANCION + ECUALIZADOR-->
+    <!-- ========================================================= -->
+    <LinearLayout
+        android:id="@+id/fullscreenVisualizerOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_app_gradient"
+        android:clickable="true"
+        android:orientation="vertical"
+        android:padding="@dimen/card_padding"
+        android:visibility="gone">
+
+        <!-- Cabecera limpia: solo nombre y detalles de la cancion -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/txtFsBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="EASYMUSIC  •  REPRODUCIENDO"
+                android:textColor="#10E87B"
+                android:textSize="@dimen/fs_badge_size"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtFsSongTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="marquee"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:gravity="center"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:scrollHorizontally="true"
+                android:singleLine="true"
+                android:text="Canción actual"
                 android:textColor="#F8FAFC"
-                android:textSize="@dimen/text_btn_transport"
+                android:textSize="@dimen/fs_title_size"
                 android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/btnPlay"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginRight="@dimen/btn_gap"
-                android:layout_weight="1.15"
-                android:background="@drawable/btn_play"
-                android:text="&#9654;&#10;PLAY"
-                android:textColor="#042414"
-                android:textSize="@dimen/text_btn_play"
+            <TextView
+                android:id="@+id/txtFsSongDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:singleLine="true"
+                android:text="Artista  •  Carpeta"
+                android:textColor="#00E5FF"
+                android:textSize="@dimen/fs_subtitle_size" />
+        </LinearLayout>
+
+        <!-- Ecualizador dinamico al ritmo de la musica -->
+        <com.easymusic.app.EqualizerVisualizerView
+            android:id="@+id/equalizerView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="6dp"
+            android:layout_weight="1" />
+
+        <!-- Barra de progreso limpia inferior -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
+            android:paddingBottom="2dp">
+
+            <TextView
+                android:id="@+id/txtFsCurrentTime"
+                android:layout_width="@dimen/time_label_width"
+                android:layout_height="wrap_content"
+                android:gravity="left"
+                android:text="00:00"
+                android:textColor="#00E5FF"
+                android:textSize="@dimen/text_time"
                 android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/btnPause"
+            <SeekBar
+                android:id="@+id/seekBarFullscreen"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginRight="@dimen/btn_gap"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@drawable/btn_pause"
-                android:text="| |&#10;PAUSA"
-                android:textColor="#3B1602"
-                android:textSize="@dimen/text_btn_transport"
-                android:textStyle="bold" />
+                android:max="1000"
+                android:maxHeight="@dimen/seekbar_max_height"
+                android:minHeight="@dimen/seekbar_max_height"
+                android:paddingTop="@dimen/seekbar_v_padding"
+                android:paddingBottom="@dimen/seekbar_v_padding"
+                android:progressDrawable="@drawable/seekbar_progress"
+                android:thumb="@drawable/seekbar_thumb"
+                android:thumbOffset="0dp" />
 
-            <Button
-                android:id="@+id/btnStop"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginRight="@dimen/btn_gap"
-                android:layout_weight="0.9"
-                android:background="@drawable/btn_stop"
-                android:text="&#9632;&#10;STOP"
-                android:textColor="#FFFFFF"
-                android:textSize="@dimen/text_btn_transport"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/btnNext"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/btn_nav"
-                android:text="&#9654;&#9654;|&#10;SIG."
-                android:textColor="#F8FAFC"
-                android:textSize="@dimen/text_btn_transport"
+            <TextView
+                android:id="@+id/txtFsTotalTime"
+                android:layout_width="@dimen/time_label_width"
+                android:layout_height="wrap_content"
+                android:gravity="right"
+                android:text="00:00"
+                android:textColor="#10E87B"
+                android:textSize="@dimen/text_time"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- EXPLORADOR DE CARPETAS Y CANCIONES A PANTALLA COMPLETA -->
+    <!-- ========================================================= -->
+    <!-- 3. EXPLORADOR DE CARPETAS Y CANCIONES                     -->
+    <!-- ========================================================= -->
     <LinearLayout
         android:id="@+id/browserOverlay"
         android:layout_width="match_parent"
@@ -241,7 +505,7 @@
                 android:layout_marginRight="@dimen/screen_padding"
                 android:background="@drawable/btn_nav"
                 android:text="CARPETAS"
-                android:textColor="#F8FAFC"
+                android:textColor="#10E87B"
                 android:textSize="@dimen/text_browser_tab"
                 android:textStyle="bold" />
 
@@ -253,7 +517,7 @@
                 android:ellipsize="end"
                 android:singleLine="true"
                 android:text="EasyMusic • Biblioteca"
-                android:textColor="#E2E8F0"
+                android:textColor="#F8FAFC"
                 android:textSize="@dimen/text_browser_header"
                 android:textStyle="bold" />
 
@@ -263,7 +527,7 @@
                 android:layout_height="match_parent"
                 android:background="@drawable/btn_stop"
                 android:text="VOLVER"
-                android:textColor="#FFFFFF"
+                android:textColor="#FFE4E8"
                 android:textSize="@dimen/text_browser_tab"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -275,10 +539,255 @@
             android:layout_marginTop="@dimen/btn_gap"
             android:layout_weight="1"
             android:cacheColorHint="#00000000"
-            android:divider="#1E293B"
+            android:divider="#14263D"
             android:dividerHeight="3dp"
             android:fadeScrollbars="false"
             android:scrollbarSize="12dp" />
+    </LinearLayout>
+
+    <!-- ========================================================= -->
+    <!-- 4. PANEL DE CONFIGURACION DE EASYMUSIC                    -->
+    <!-- ========================================================= -->
+    <LinearLayout
+        android:id="@+id/settingsOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_overlay"
+        android:clickable="true"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding"
+        android:visibility="gone">
+
+        <!-- Cabecera Configuracion -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/browser_header_height"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="@dimen/settings_btn_size"
+                android:layout_height="@dimen/settings_btn_size"
+                android:layout_marginRight="8dp"
+                android:contentDescription="Configuración"
+                android:padding="4dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_ctrl_settings" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:singleLine="true"
+                android:text="Configuración • EasyMusic"
+                android:textColor="#F8FAFC"
+                android:textSize="@dimen/text_browser_header"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnCloseSettings"
+                android:layout_width="@dimen/browser_close_width"
+                android:layout_height="match_parent"
+                android:background="@drawable/btn_folder"
+                android:text="LISTO"
+                android:textColor="#031824"
+                android:textSize="@dimen/text_browser_tab"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/btn_gap"
+            android:layout_weight="1"
+            android:fadeScrollbars="false">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- OPCION 1: TEMA DE BOTONES (ICONOS LOGO SIN BORDES vs CLASICO CON RECUADRO) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/btn_gap"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/card_padding">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingRight="@dimen/btn_gap">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Estilo de Botones (Tema)"
+                            android:textColor="#F8FAFC"
+                            android:textSize="@dimen/text_settings_title"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Alterna entre iconos grandes estilo logo sin bordes o botones con recuadro."
+                            android:textColor="#94A3B8"
+                            android:textSize="@dimen/text_settings_desc" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btnSettingTheme"
+                        android:layout_width="@dimen/settings_action_width"
+                        android:layout_height="@dimen/settings_action_height"
+                        android:background="@drawable/btn_toggle_on"
+                        android:text="ICONOS SIN BORDES"
+                        android:textColor="#031D15"
+                        android:textSize="@dimen/text_settings_btn"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- OPCION 2: PANTALLA COMPLETA + ECUALIZADOR TRAS 5 SEGUNDOS -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/btn_gap"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/card_padding">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingRight="@dimen/btn_gap">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Pantalla Completa + Ecualizador (5 s)"
+                            android:textColor="#F8FAFC"
+                            android:textSize="@dimen/text_settings_title"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Muestra canción, progreso y ecualizador a los 5 s de reproducir. Pulsa la pantalla para volver."
+                            android:textColor="#94A3B8"
+                            android:textSize="@dimen/text_settings_desc" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btnSettingFullscreen"
+                        android:layout_width="@dimen/settings_action_width"
+                        android:layout_height="@dimen/settings_action_height"
+                        android:background="@drawable/btn_toggle_on"
+                        android:text="ACTIVADO"
+                        android:textColor="#031D15"
+                        android:textSize="@dimen/text_settings_btn"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- OPCION 3: MODO ALEATORIO (SHUFFLE) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/btn_gap"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/card_padding">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingRight="@dimen/btn_gap">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Reproducción Aleatoria (Shuffle)"
+                            android:textColor="#F8FAFC"
+                            android:textSize="@dimen/text_settings_title"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Elige canciones al azar dentro de la carpeta o lista seleccionada."
+                            android:textColor="#94A3B8"
+                            android:textSize="@dimen/text_settings_desc" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btnSettingShuffle"
+                        android:layout_width="@dimen/settings_action_width"
+                        android:layout_height="@dimen/settings_action_height"
+                        android:background="@drawable/btn_toggle_off"
+                        android:text="DESACTIVADO"
+                        android:textColor="#E2F8FF"
+                        android:textSize="@dimen/text_settings_btn"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- OPCION 4: REESCANEAR MUSICA LOCAL -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/card_padding">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingRight="@dimen/btn_gap">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Actualizar Biblioteca Musical"
+                            android:textColor="#F8FAFC"
+                            android:textSize="@dimen/text_settings_title"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Busca nuevas canciones añadidas a la memoria interna o tarjeta microSD."
+                            android:textColor="#94A3B8"
+                            android:textSize="@dimen/text_settings_desc" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btnSettingRescan"
+                        android:layout_width="@dimen/settings_action_width"
+                        android:layout_height="@dimen/settings_action_height"
+                        android:background="@drawable/btn_nav"
+                        android:text="ESCANEAR MÚSICA"
+                        android:textColor="#00E5FF"
+                        android:textSize="@dimen/text_settings_btn"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
     </LinearLayout>
 
 </FrameLayout>

@@ -5,32 +5,48 @@
     <dimen name="card_radius">16dp</dimen>
     <dimen name="btn_gap">8dp</dimen>
 
-    <dimen name="header_logo_height">25dp</dimen>
-    <dimen name="text_status_badge">14sp</dimen>
-    <dimen name="text_song_title">26sp</dimen>
-    <dimen name="text_folder_info">16sp</dimen>
+    <dimen name="header_logo_height">24dp</dimen>
+    <dimen name="text_status_badge">13sp</dimen>
+    <dimen name="text_song_title">25sp</dimen>
+    <dimen name="text_folder_info">15sp</dimen>
 
-    <dimen name="btn_browser_width">175dp</dimen>
-    <dimen name="text_btn_browser">18sp</dimen>
+    <dimen name="top_icon_btn_size">74dp</dimen>
+    <dimen name="settings_btn_size">48dp</dimen>
+    <dimen name="btn_mute_classic_width">84dp</dimen>
+    <dimen name="btn_browser_width">138dp</dimen>
+    <dimen name="text_btn_browser">15sp</dimen>
 
-    <dimen name="time_label_width">74dp</dimen>
-    <dimen name="text_time">20sp</dimen>
-    <dimen name="seekbar_v_padding">10dp</dimen>
+    <dimen name="time_label_width">72dp</dimen>
+    <dimen name="text_time">19sp</dimen>
+    <dimen name="seekbar_v_padding">8dp</dimen>
+    <dimen name="seekbar_max_height">10dp</dimen>
 
-    <dimen name="text_btn_transport">20sp</dimen>
-    <dimen name="text_btn_play">22sp</dimen>
+    <dimen name="transport_icon_padding">4dp</dimen>
+    <dimen name="transport_play_padding">0dp</dimen>
+    <dimen name="text_btn_transport">19sp</dimen>
+    <dimen name="text_btn_play">21sp</dimen>
 
-    <dimen name="browser_header_height">66dp</dimen>
-    <dimen name="browser_tab_width">145dp</dimen>
-    <dimen name="browser_close_width">135dp</dimen>
-    <dimen name="text_browser_tab">16sp</dimen>
+    <dimen name="fs_title_size">32sp</dimen>
+    <dimen name="fs_subtitle_size">18sp</dimen>
+    <dimen name="fs_badge_size">13sp</dimen>
+
+    <dimen name="browser_header_height">62dp</dimen>
+    <dimen name="browser_tab_width">138dp</dimen>
+    <dimen name="browser_close_width">128dp</dimen>
+    <dimen name="text_browser_tab">15sp</dimen>
     <dimen name="text_browser_header">19sp</dimen>
 
-    <dimen name="list_item_min_height">72dp</dimen>
+    <dimen name="settings_action_width">215dp</dimen>
+    <dimen name="settings_action_height">54dp</dimen>
+    <dimen name="text_settings_title">19sp</dimen>
+    <dimen name="text_settings_desc">14sp</dimen>
+    <dimen name="text_settings_btn">15sp</dimen>
+
+    <dimen name="list_item_min_height">70dp</dimen>
     <dimen name="list_item_h_padding">16dp</dimen>
     <dimen name="list_item_v_padding">12dp</dimen>
-    <dimen name="list_icon_width">48dp</dimen>
-    <dimen name="text_list_icon">25sp</dimen>
-    <dimen name="text_list_title">21sp</dimen>
-    <dimen name="text_list_subtitle">15sp</dimen>
+    <dimen name="list_icon_width">46dp</dimen>
+    <dimen name="text_list_icon">24sp</dimen>
+    <dimen name="text_list_title">20sp</dimen>
+    <dimen name="text_list_subtitle">14sp</dimen>
 </resources>

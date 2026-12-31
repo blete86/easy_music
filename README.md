@@ -1,17 +1,13 @@
-# EasyMusic — Reproductor de Coche Universal (Android 4.1.2 a Android 15/16+)
+# EasyMusic v4.0 — Reproductor de Coche Universal (Android 4.1.2 a Android 16+)
 
 ![EasyMusic Banner](branding/EasyMusic_banner_logo.png)
 
-**EasyMusic** es un reproductor musical ligero, 100 % offline y diseñado en modo horizontal con botones de gran tamaño para el salpicadero del coche.
+**EasyMusic** es un reproductor musical ligero, sin conexión a internet y diseñado en modo horizontal con estética automotriz en degradado **Cian (`#00E5FF`) a Verde Esmeralda (`#10E87B`)** sobre azul noche profundo.
 
-## Iconos y Logos incluidos
-- **Iconos clásicos (`mipmap-mdpi` a `mipmap-xxxhdpi`):** `ic_launcher.png` e `ic_launcher_round.png` listos para Android 4.1.2 (Samsung GT-I8260 usa `hdpi` 72×72 px) hasta móviles QHD+.
-- **Icono adaptativo moderno (`mipmap-anydpi-v26`):** `ic_launcher_foreground.png` + `ic_launcher_background.xml` para Android 8.0 a Android 16+.
-- **Logo horizontal integrado en cabecera (`drawable-*/logo_easymusic.png`):** Mostrado en la tarjeta superior del salpicadero en todas las densidades.
-- **Carpeta `branding/`:** Incluye `EasyMusic_icon_512.png` y `EasyMusic_banner_logo.png` en alta resolución.
-
-## Características principales
-- **Compatibilidad universal (`minSdk 16` + `targetSdk 34`):** Firma dual **V1 (JAR)** + **V2** para instalarse tanto en el Samsung Galaxy Core GT-I8260 como en móviles y tablets con Android actual.
-- **Escalado automático en 4 tamaños de pantalla:** Móviles compactos (`values`), smartphones actuales (`values-sw360dp`), tablets de 7"-8.5" / radios 2-DIN (`values-sw600dp`) y tablets de 10"-12"+ (`values-sw720dp`).
-- **Pantalla siempre encendida** (`FLAG_KEEP_SCREEN_ON`) mientras la app está en uso.
-- **Seguridad al volante:** Pausa automática al apagar el coche o desconectar el Bluetooth, soporte de mandos del volante (AVRCP) y envío de título/artista a la pantalla del coche.
+## Novedades de la versión 4.0
+- **Dos Temas de Botones seleccionables en Configuración:**
+  1. **Tema Iconos Logo (Sin bordes):** Iconos grandes luminosos con degradado cian-esmeralda flotantes sin bordes ni recuadros (`Anterior`, `Play`, `Pausa`, `Stop`, `Siguiente`, `Mute`, `Carpeta` y `Configuración`).
+  2. **Tema Clásico con Recuadro:** Botones grandes enmarcados adaptados a la paleta de colores del logo de EasyMusic.
+- **Modo Pantalla Completa + Ecualizador Dinámico (5 segundos):** Configurable desde el botón de ajustes. Al llevar 5 segundos reproduciendo música sin tocar la pantalla, pasa automáticamente a una vista inmersiva que muestra únicamente los detalles de la canción, barra de progreso cian-esmeralda y un **ecualizador animado al ritmo de la música** con picos flotantes y reflejo inferior. Basta pulsar cualquier punto de la pantalla para volver al instante a los botones normales.
+- **Botón de Mute dedicado junto a Carpeta** y **Reproducción Aleatoria (Shuffle)** desde Configuración.
+- **Compatibilidad universal (`minSdk 16` + `targetSdk 34`):** Funciona desde el **Samsung GT-I8260 (Android 4.1.2)** hasta smartphones y tablets con Android actual.

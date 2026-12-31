@@ -1,36 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="screen_padding">10dp</dimen>
-    <dimen name="card_padding">12dp</dimen>
+    <dimen name="card_padding">11dp</dimen>
     <dimen name="card_radius">14dp</dimen>
     <dimen name="btn_gap">6dp</dimen>
 
-    <dimen name="header_logo_height">22dp</dimen>
+    <dimen name="header_logo_height">21dp</dimen>
     <dimen name="text_status_badge">12sp</dimen>
-    <dimen name="text_song_title">23sp</dimen>
-    <dimen name="text_folder_info">15sp</dimen>
+    <dimen name="text_song_title">22sp</dimen>
+    <dimen name="text_folder_info">14sp</dimen>
 
-    <dimen name="btn_browser_width">150dp</dimen>
-    <dimen name="text_btn_browser">16sp</dimen>
+    <!-- Controles superiores: Mute + Carpeta + Configuracion -->
+    <dimen name="top_icon_btn_size">64dp</dimen>
+    <dimen name="settings_btn_size">42dp</dimen>
+    <dimen name="btn_mute_classic_width">72dp</dimen>
+    <dimen name="btn_browser_width">118dp</dimen>
+    <dimen name="text_btn_browser">14sp</dimen>
 
-    <dimen name="time_label_width">64dp</dimen>
-    <dimen name="text_time">18sp</dimen>
-    <dimen name="seekbar_v_padding">8dp</dimen>
+    <dimen name="time_label_width">62dp</dimen>
+    <dimen name="text_time">17sp</dimen>
+    <dimen name="seekbar_v_padding">6dp</dimen>
+    <dimen name="seekbar_max_height">8dp</dimen>
 
-    <dimen name="text_btn_transport">18sp</dimen>
-    <dimen name="text_btn_play">20sp</dimen>
+    <!-- Botones inferiores -->
+    <dimen name="transport_icon_padding">4dp</dimen>
+    <dimen name="transport_play_padding">0dp</dimen>
+    <dimen name="text_btn_transport">17sp</dimen>
+    <dimen name="text_btn_play">19sp</dimen>
 
-    <dimen name="browser_header_height">60dp</dimen>
-    <dimen name="browser_tab_width">126dp</dimen>
-    <dimen name="browser_close_width">118dp</dimen>
-    <dimen name="text_browser_tab">15sp</dimen>
+    <!-- Pantalla completa inmersiva con ecualizador -->
+    <dimen name="fs_title_size">28sp</dimen>
+    <dimen name="fs_subtitle_size">16sp</dimen>
+    <dimen name="fs_badge_size">12sp</dimen>
+
+    <!-- Explorador y Configuracion -->
+    <dimen name="browser_header_height">56dp</dimen>
+    <dimen name="browser_tab_width">120dp</dimen>
+    <dimen name="browser_close_width">112dp</dimen>
+    <dimen name="text_browser_tab">14sp</dimen>
     <dimen name="text_browser_header">17sp</dimen>
 
-    <dimen name="list_item_min_height">64dp</dimen>
+    <dimen name="settings_action_width">185dp</dimen>
+    <dimen name="settings_action_height">48dp</dimen>
+    <dimen name="text_settings_title">17sp</dimen>
+    <dimen name="text_settings_desc">13sp</dimen>
+    <dimen name="text_settings_btn">14sp</dimen>
+
+    <dimen name="list_item_min_height">62dp</dimen>
     <dimen name="list_item_h_padding">14dp</dimen>
     <dimen name="list_item_v_padding">10dp</dimen>
-    <dimen name="list_icon_width">42dp</dimen>
-    <dimen name="text_list_icon">23sp</dimen>
-    <dimen name="text_list_title">19sp</dimen>
-    <dimen name="text_list_subtitle">14sp</dimen>
+    <dimen name="list_icon_width">40dp</dimen>
+    <dimen name="text_list_icon">22sp</dimen>
+    <dimen name="text_list_title">18sp</dimen>
+    <dimen name="text_list_subtitle">13sp</dimen>
 </resources>

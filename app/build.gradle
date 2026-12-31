@@ -10,13 +10,13 @@ android {
         applicationId "com.easymusic.app"
         minSdk 16
         targetSdk 34
-        versionCode 3
-        versionName "3.0"
+        versionCode 4
+        versionName "4.0"
     }
 
     signingConfigs {
         debug {
-            // Firma dual V1 (JAR Signature para Samsung GT-I8260 Android 4.1.2) + V2 (Android modernos 7.0 a 15/16+)
+            // Firma dual V1 (JAR Signature para Samsung GT-I8260 Android 4.1.2) + V2 (Android 7.0 a 15/16+)
             v1SigningEnabled true
             v2SigningEnabled true
         }
@@ -45,5 +45,5 @@ android {
 }
 
 dependencies {
-    // 100% SDK nativo de Android (sin librerias externas pesadas) para maxima fluidez en 1 GB de RAM.
+    // 100% SDK nativo de Android: ligero, fluido en 1 GB de RAM y compatible desde API 16 hasta Android 16+.
 }

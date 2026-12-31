@@ -43,6 +43,33 @@ public final class ApiCompatHelpers {
         }
     }
 
+
+    public static void setImmersiveSystemUi(Activity activity, boolean immersive) {
+        if (Build.VERSION.SDK_INT >= 19) {
+            Api19Impl.applyImmersive(activity, immersive);
+        }
+    }
+
+    @TargetApi(19)
+    private static final class Api19Impl {
+        static void applyImmersive(Activity activity, boolean immersive) {
+            android.view.View decor = activity.getWindow().getDecorView();
+            if (decor == null) return;
+            if (immersive) {
+                decor.setSystemUiVisibility(
+                        android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                );
+            } else {
+                decor.setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_VISIBLE);
+            }
+        }
+    }
+
     @TargetApi(23)
     private static final class Api23Impl {
         static boolean hasPermission(Activity activity, String perm) {

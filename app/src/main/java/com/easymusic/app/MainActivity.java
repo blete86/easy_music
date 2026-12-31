@@ -21,12 +21,15 @@ import android.os.Handler;
 import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.animation.AlphaAnimation;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.SeekBar;
@@ -43,14 +46,23 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 
 public class MainActivity extends Activity {
 
     private static final int REQ_AUDIO_PERMISSION = 1001;
+    private static final long AUTO_FULLSCREEN_DELAY_MS = 5000L; // 5 segundos de reproduccion
+
+    private static final int THEME_LOGO_ICONS = 0;      // Iconos estilo logo sin bordes ni recuadros
+    private static final int THEME_CLASSIC_BOXED = 1;   // Botones clasicos con recuadro
+
     private static final String PREFS_NAME = "EasyMusicPrefs";
     private static final String KEY_LAST_KEY = "lastSongKey";
     private static final String KEY_LAST_FOLDER = "lastFolder";
+    private static final String KEY_THEME_MODE = "themeMode";
+    private static final String KEY_AUTO_FULLSCREEN = "autoFullscreen";
+    private static final String KEY_SHUFFLE_MODE = "shuffleMode";
 
     private static WeakReference<MainActivity> activeInstanceRef;
 
@@ -115,19 +127,32 @@ public class MainActivity extends Activity {
     private MediaPlayer mediaPlayer;
     private AudioManager audioManager;
     private ComponentName legacyMediaButtonComponent;
-    private Object modernMediaSessionBridge; // Instancia de ApiCompatHelpers.ModernMediaSessionBridge en API 21+
+    private Object modernMediaSessionBridge;
 
     private final List<Song> allSongs = new ArrayList<Song>();
     private final List<Song> activePlaylist = new ArrayList<Song>();
     private final Map<String, List<Song>> songsByFolder = new LinkedHashMap<String, List<Song>>();
     private final List<BrowserItem> browserItems = new ArrayList<BrowserItem>();
+    private final Random randomGen = new Random();
 
     private int currentIndex = -1;
     private boolean isPaused = false;
+    private boolean isMuted = false;
+    private boolean isAudioDucked = false;
     private boolean userSeeking = false;
     private boolean showingFoldersRoot = true;
     private boolean openBrowserAfterPermission = false;
 
+    // Preferencias configurables por el usuario
+    private int themeMode = THEME_LOGO_ICONS;
+    private boolean autoFullscreenEnabled = true;
+    private boolean shuffleEnabled = false;
+
+    // Control de gesto para despertar de pantalla completa con un toque limpio
+    private boolean consumingWakeTap = false;
+    private String lastStateLabel = "PREPARADO";
+
+    // Vistas Modo Normal
     private TextView txtStatusBadge;
     private TextView txtSongTitle;
     private TextView txtFolderInfo;
@@ -135,17 +160,51 @@ public class MainActivity extends Activity {
     private TextView txtTotalTime;
     private SeekBar seekBar;
 
+    private LinearLayout topIconsCluster;
+    private LinearLayout topClassicCluster;
+    private LinearLayout transportIconsRow;
+    private LinearLayout transportClassicRow;
+
+    private ImageButton imgBtnMute;
+    private Button btnMuteClassic;
+    private ImageButton imgBtnSettings;
+
+    // Vistas Modo Pantalla Completa + Ecualizador (5s)
+    private LinearLayout fullscreenVisualizerOverlay;
+    private TextView txtFsBadge;
+    private TextView txtFsSongTitle;
+    private TextView txtFsSongDetails;
+    private TextView txtFsCurrentTime;
+    private TextView txtFsTotalTime;
+    private SeekBar seekBarFullscreen;
+    private EqualizerVisualizerView equalizerView;
+
+    // Vistas Explorador
     private LinearLayout browserOverlay;
     private TextView txtBrowserHeader;
     private ListView listBrowser;
     private BrowserAdapter browserAdapter;
 
-    private final Handler progressHandler = new Handler();
+    // Vistas Panel Configuracion
+    private LinearLayout settingsOverlay;
+    private Button btnSettingTheme;
+    private Button btnSettingFullscreen;
+    private Button btnSettingShuffle;
+
+    private final Handler uiHandler = new Handler();
+
     private final Runnable progressRunnable = new Runnable() {
         @Override
         public void run() {
             updateProgressUI();
-            progressHandler.postDelayed(this, 500);
+            uiHandler.postDelayed(this, 400L);
+        }
+    };
+
+    private final Runnable autoFullscreenRunnable = new Runnable() {
+        @Override
+        public void run() {
+            enterFullscreenVisualizerMode();
         }
     };
 
@@ -165,13 +224,11 @@ public class MainActivity extends Activity {
                     if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
                         pausePlayback();
                     } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
-                        if (mediaPlayer != null && mediaPlayer.isPlaying()) {
-                            mediaPlayer.setVolume(0.25f, 0.25f);
-                        }
+                        isAudioDucked = true;
+                        applyEffectiveVolume();
                     } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
-                        if (mediaPlayer != null) {
-                            mediaPlayer.setVolume(1.0f, 1.0f);
-                        }
+                        isAudioDucked = false;
+                        applyEffectiveVolume();
                     } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS) {
                         pausePlayback();
                     }
@@ -184,7 +241,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         activeInstanceRef = new WeakReference<MainActivity>(this);
 
-        // Pantalla permanentemente encendida mientras la app esta abierta en el coche
+        // Mantener pantalla encendida permanentemente mientras EasyMusic esta en uso en el coche
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
                 | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
@@ -195,7 +252,11 @@ public class MainActivity extends Activity {
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         setupMediaButtonsAndBluetoothMetadata();
 
+        loadUserSettings();
         bindViews();
+        applyVisualTheme();
+        updateMuteVisuals();
+        updateSettingsButtonsUI();
 
         IntentFilter noisyFilter = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
         ApiCompatHelpers.registerNoisyReceiver(this, noisyReceiver, noisyFilter);
@@ -206,11 +267,26 @@ public class MainActivity extends Activity {
         } else {
             txtStatusBadge.setText("•  PERMISO DE AUDIO NECESARIO");
             txtSongTitle.setText("Acepta el permiso para leer tu música");
-            txtFolderInfo.setText("Pulsa CARPETAS o PLAY si necesitas volver a solicitarlo");
+            txtFolderInfo.setText("Pulsa Carpeta o Play si necesitas volver a solicitarlo");
             ApiCompatHelpers.requestAudioPermission(this, REQ_AUDIO_PERMISSION);
         }
 
-        progressHandler.post(progressRunnable);
+        uiHandler.post(progressRunnable);
+    }
+
+    private void loadUserSettings() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        themeMode = prefs.getInt(KEY_THEME_MODE, THEME_LOGO_ICONS);
+        autoFullscreenEnabled = prefs.getBoolean(KEY_AUTO_FULLSCREEN, true);
+        shuffleEnabled = prefs.getBoolean(KEY_SHUFFLE_MODE, false);
+    }
+
+    private void saveUserSettings() {
+        SharedPreferences.Editor ed = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit();
+        ed.putInt(KEY_THEME_MODE, themeMode);
+        ed.putBoolean(KEY_AUTO_FULLSCREEN, autoFullscreenEnabled);
+        ed.putBoolean(KEY_SHUFFLE_MODE, shuffleEnabled);
+        ed.apply();
     }
 
     @SuppressWarnings("deprecation")
@@ -224,6 +300,37 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        // Si estamos en el Modo Pantalla Completa con Ecualizador, cualquier pulsacion en pantalla
+        // devuelve inmediatamente al Modo Normal con todos los botones sin pulsar nada por accidente.
+        if (fullscreenVisualizerOverlay != null
+                && fullscreenVisualizerOverlay.getVisibility() == View.VISIBLE) {
+            int action = ev.getAction();
+            if (action == MotionEvent.ACTION_DOWN) {
+                consumingWakeTap = true;
+                exitFullscreenVisualizerMode();
+                return true;
+            }
+            return true;
+        }
+
+        if (consumingWakeTap) {
+            int action = ev.getAction();
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                consumingWakeTap = false;
+            }
+            return true;
+        }
+
+        // En Modo Normal, cada toque reinicia la cuenta atras de 5 segundos para que no cambie mientras interactuas
+        int action = ev.getAction();
+        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_UP) {
+            scheduleAutoFullscreenIfEligible();
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         if (requestCode == REQ_AUDIO_PERMISSION) {
             if (grantResults != null && grantResults.length > 0
@@ -232,13 +339,12 @@ public class MainActivity extends Activity {
                 restoreLastSession();
                 if (openBrowserAfterPermission) {
                     openBrowserAfterPermission = false;
-                    showFoldersList();
-                    browserOverlay.setVisibility(View.VISIBLE);
+                    openFolderBrowser();
                 }
             } else {
                 openBrowserAfterPermission = false;
                 txtStatusBadge.setText("•  PERMISO DENEGADO");
-                txtSongTitle.setText("Pulsa CARPETAS para conceder acceso al audio");
+                txtSongTitle.setText("Pulsa Carpeta para conceder acceso al audio");
                 Toast.makeText(this, "Se necesita permiso de música para mostrar tus canciones", Toast.LENGTH_LONG).show();
             }
         }
@@ -270,6 +376,7 @@ public class MainActivity extends Activity {
                 mediaPlayer.seekTo(targetMs);
                 updateProgressUI();
                 syncModernPlaybackState();
+                syncEqualizerState();
             } catch (Exception ignored) {
             }
         }
@@ -282,28 +389,65 @@ public class MainActivity extends Activity {
         txtCurrentTime = (TextView) findViewById(R.id.txtCurrentTime);
         txtTotalTime = (TextView) findViewById(R.id.txtTotalTime);
         seekBar = (SeekBar) findViewById(R.id.seekBar);
-
         txtSongTitle.setSelected(true);
 
-        browserOverlay = (LinearLayout) findViewById(R.id.browserOverlay);
-        txtBrowserHeader = (TextView) findViewById(R.id.txtBrowserHeader);
-        listBrowser = (ListView) findViewById(R.id.listBrowser);
+        topIconsCluster = (LinearLayout) findViewById(R.id.topIconsCluster);
+        topClassicCluster = (LinearLayout) findViewById(R.id.topClassicCluster);
+        transportIconsRow = (LinearLayout) findViewById(R.id.transportIconsRow);
+        transportClassicRow = (LinearLayout) findViewById(R.id.transportClassicRow);
 
-        browserAdapter = new BrowserAdapter();
-        listBrowser.setAdapter(browserAdapter);
+        imgBtnMute = (ImageButton) findViewById(R.id.imgBtnMute);
+        ImageButton imgBtnFolder = (ImageButton) findViewById(R.id.imgBtnFolder);
+        imgBtnSettings = (ImageButton) findViewById(R.id.imgBtnSettings);
 
+        btnMuteClassic = (Button) findViewById(R.id.btnMuteClassic);
+        Button btnOpenBrowser = (Button) findViewById(R.id.btnOpenBrowser);
+
+        // Botones de transporte Tema Iconos Logo (sin bordes)
+        ImageButton imgBtnPrev = (ImageButton) findViewById(R.id.imgBtnPrev);
+        ImageButton imgBtnPlay = (ImageButton) findViewById(R.id.imgBtnPlay);
+        ImageButton imgBtnPause = (ImageButton) findViewById(R.id.imgBtnPause);
+        ImageButton imgBtnStop = (ImageButton) findViewById(R.id.imgBtnStop);
+        ImageButton imgBtnNext = (ImageButton) findViewById(R.id.imgBtnNext);
+
+        // Botones de transporte Tema Clasico (con recuadro)
         Button btnPrev = (Button) findViewById(R.id.btnPrev);
         Button btnPlay = (Button) findViewById(R.id.btnPlay);
         Button btnPause = (Button) findViewById(R.id.btnPause);
         Button btnStop = (Button) findViewById(R.id.btnStop);
         Button btnNext = (Button) findViewById(R.id.btnNext);
-        Button btnOpenBrowser = (Button) findViewById(R.id.btnOpenBrowser);
+
+        // Pantalla completa + Ecualizador
+        fullscreenVisualizerOverlay = (LinearLayout) findViewById(R.id.fullscreenVisualizerOverlay);
+        txtFsBadge = (TextView) findViewById(R.id.txtFsBadge);
+        txtFsSongTitle = (TextView) findViewById(R.id.txtFsSongTitle);
+        txtFsSongDetails = (TextView) findViewById(R.id.txtFsSongDetails);
+        txtFsCurrentTime = (TextView) findViewById(R.id.txtFsCurrentTime);
+        txtFsTotalTime = (TextView) findViewById(R.id.txtFsTotalTime);
+        seekBarFullscreen = (SeekBar) findViewById(R.id.seekBarFullscreen);
+        equalizerView = (EqualizerVisualizerView) findViewById(R.id.equalizerView);
+        txtFsSongTitle.setSelected(true);
+
+        // Explorador
+        browserOverlay = (LinearLayout) findViewById(R.id.browserOverlay);
+        txtBrowserHeader = (TextView) findViewById(R.id.txtBrowserHeader);
+        listBrowser = (ListView) findViewById(R.id.listBrowser);
+        browserAdapter = new BrowserAdapter();
+        listBrowser.setAdapter(browserAdapter);
 
         Button btnAllSongs = (Button) findViewById(R.id.btnAllSongs);
         Button btnFoldersMode = (Button) findViewById(R.id.btnFoldersMode);
         Button btnCloseBrowser = (Button) findViewById(R.id.btnCloseBrowser);
 
-        btnPlay.setOnClickListener(new View.OnClickListener() {
+        // Panel Configuracion
+        settingsOverlay = (LinearLayout) findViewById(R.id.settingsOverlay);
+        Button btnCloseSettings = (Button) findViewById(R.id.btnCloseSettings);
+        btnSettingTheme = (Button) findViewById(R.id.btnSettingTheme);
+        btnSettingFullscreen = (Button) findViewById(R.id.btnSettingFullscreen);
+        btnSettingShuffle = (Button) findViewById(R.id.btnSettingShuffle);
+        Button btnSettingRescan = (Button) findViewById(R.id.btnSettingRescan);
+
+        View.OnClickListener playClick = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (!ApiCompatHelpers.hasAudioPermission(MainActivity.this)) {
@@ -312,49 +456,124 @@ public class MainActivity extends Activity {
                 }
                 playOrResume();
             }
-        });
+        };
+        imgBtnPlay.setOnClickListener(playClick);
+        btnPlay.setOnClickListener(playClick);
 
-        btnPause.setOnClickListener(new View.OnClickListener() {
+        View.OnClickListener pauseClick = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 pausePlayback();
             }
-        });
+        };
+        imgBtnPause.setOnClickListener(pauseClick);
+        btnPause.setOnClickListener(pauseClick);
 
-        btnStop.setOnClickListener(new View.OnClickListener() {
+        View.OnClickListener stopClick = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 stopPlayback();
             }
-        });
+        };
+        imgBtnStop.setOnClickListener(stopClick);
+        btnStop.setOnClickListener(stopClick);
 
-        btnNext.setOnClickListener(new View.OnClickListener() {
+        View.OnClickListener nextClick = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 playNext();
             }
-        });
+        };
+        imgBtnNext.setOnClickListener(nextClick);
+        btnNext.setOnClickListener(nextClick);
 
-        btnPrev.setOnClickListener(new View.OnClickListener() {
+        View.OnClickListener prevClick = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 playPrevious();
             }
+        };
+        imgBtnPrev.setOnClickListener(prevClick);
+        btnPrev.setOnClickListener(prevClick);
+
+        View.OnClickListener muteClick = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                toggleMute();
+            }
+        };
+        imgBtnMute.setOnClickListener(muteClick);
+        btnMuteClassic.setOnClickListener(muteClick);
+
+        View.OnClickListener folderClick = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openFolderBrowser();
+            }
+        };
+        imgBtnFolder.setOnClickListener(folderClick);
+        btnOpenBrowser.setOnClickListener(folderClick);
+
+        imgBtnSettings.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                cancelAutoFullscreenTimer();
+                browserOverlay.setVisibility(View.GONE);
+                updateSettingsButtonsUI();
+                settingsOverlay.setVisibility(View.VISIBLE);
+            }
         });
 
-        btnOpenBrowser.setOnClickListener(new View.OnClickListener() {
+        btnCloseSettings.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                settingsOverlay.setVisibility(View.GONE);
+                scheduleAutoFullscreenIfEligible();
+            }
+        });
+
+        btnSettingTheme.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                themeMode = (themeMode == THEME_LOGO_ICONS) ? THEME_CLASSIC_BOXED : THEME_LOGO_ICONS;
+                saveUserSettings();
+                applyVisualTheme();
+                updateSettingsButtonsUI();
+            }
+        });
+
+        btnSettingFullscreen.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                autoFullscreenEnabled = !autoFullscreenEnabled;
+                saveUserSettings();
+                updateSettingsButtonsUI();
+                if (!autoFullscreenEnabled) {
+                    cancelAutoFullscreenTimer();
+                }
+            }
+        });
+
+        btnSettingShuffle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                shuffleEnabled = !shuffleEnabled;
+                saveUserSettings();
+                updateSettingsButtonsUI();
+                refreshCurrentTrackLabels();
+            }
+        });
+
+        btnSettingRescan.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (!ApiCompatHelpers.hasAudioPermission(MainActivity.this)) {
-                    openBrowserAfterPermission = true;
                     ApiCompatHelpers.requestAudioPermission(MainActivity.this, REQ_AUDIO_PERMISSION);
                     return;
                 }
-                if (allSongs.isEmpty()) {
-                    loadMusicLibrary();
-                }
-                showFoldersList();
-                browserOverlay.setVisibility(View.VISIBLE);
+                loadMusicLibrary();
+                restoreLastSession();
+                Toast.makeText(MainActivity.this, "Biblioteca actualizada: " + allSongs.size() + " canciones", Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -376,6 +595,7 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View v) {
                 browserOverlay.setVisibility(View.GONE);
+                scheduleAutoFullscreenIfEligible();
             }
         });
 
@@ -407,7 +627,9 @@ public class MainActivity extends Activity {
                     int duration = safeGetDuration();
                     if (duration > 0) {
                         int targetMs = (int) ((duration * (long) progress) / 1000L);
-                        txtCurrentTime.setText(formatTime(targetMs));
+                        String formatted = formatTime(targetMs);
+                        txtCurrentTime.setText(formatted);
+                        txtFsCurrentTime.setText(formatted);
                     }
                 }
             }
@@ -415,6 +637,7 @@ public class MainActivity extends Activity {
             @Override
             public void onStartTrackingTouch(SeekBar bar) {
                 userSeeking = true;
+                cancelAutoFullscreenTimer();
             }
 
             @Override
@@ -427,8 +650,166 @@ public class MainActivity extends Activity {
                     }
                 }
                 userSeeking = false;
+                scheduleAutoFullscreenIfEligible();
             }
         });
+    }
+
+    private void openFolderBrowser() {
+        cancelAutoFullscreenTimer();
+        if (!ApiCompatHelpers.hasAudioPermission(this)) {
+            openBrowserAfterPermission = true;
+            ApiCompatHelpers.requestAudioPermission(this, REQ_AUDIO_PERMISSION);
+            return;
+        }
+        if (allSongs.isEmpty()) {
+            loadMusicLibrary();
+        }
+        settingsOverlay.setVisibility(View.GONE);
+        showFoldersList();
+        browserOverlay.setVisibility(View.VISIBLE);
+    }
+
+    private void applyVisualTheme() {
+        if (themeMode == THEME_LOGO_ICONS) {
+            topIconsCluster.setVisibility(View.VISIBLE);
+            topClassicCluster.setVisibility(View.GONE);
+            transportIconsRow.setVisibility(View.VISIBLE);
+            transportClassicRow.setVisibility(View.GONE);
+            imgBtnSettings.setBackgroundResource(R.drawable.bg_icon_borderless);
+        } else {
+            topIconsCluster.setVisibility(View.GONE);
+            topClassicCluster.setVisibility(View.VISIBLE);
+            transportIconsRow.setVisibility(View.GONE);
+            transportClassicRow.setVisibility(View.VISIBLE);
+            imgBtnSettings.setBackgroundResource(R.drawable.btn_nav);
+        }
+    }
+
+    private void updateSettingsButtonsUI() {
+        if (themeMode == THEME_LOGO_ICONS) {
+            btnSettingTheme.setText("ICONOS SIN BORDES");
+            btnSettingTheme.setBackgroundResource(R.drawable.btn_toggle_on);
+            btnSettingTheme.setTextColor(0xFF031D15);
+        } else {
+            btnSettingTheme.setText("CON RECUADRO");
+            btnSettingTheme.setBackgroundResource(R.drawable.btn_toggle_off);
+            btnSettingTheme.setTextColor(0xFF00E5FF);
+        }
+
+        if (autoFullscreenEnabled) {
+            btnSettingFullscreen.setText("ACTIVADO (5 s)");
+            btnSettingFullscreen.setBackgroundResource(R.drawable.btn_toggle_on);
+            btnSettingFullscreen.setTextColor(0xFF031D15);
+        } else {
+            btnSettingFullscreen.setText("DESACTIVADO");
+            btnSettingFullscreen.setBackgroundResource(R.drawable.btn_toggle_off);
+            btnSettingFullscreen.setTextColor(0xFFE2F8FF);
+        }
+
+        if (shuffleEnabled) {
+            btnSettingShuffle.setText("ACTIVADO");
+            btnSettingShuffle.setBackgroundResource(R.drawable.btn_toggle_on);
+            btnSettingShuffle.setTextColor(0xFF031D15);
+        } else {
+            btnSettingShuffle.setText("DESACTIVADO");
+            btnSettingShuffle.setBackgroundResource(R.drawable.btn_toggle_off);
+            btnSettingShuffle.setTextColor(0xFFE2F8FF);
+        }
+    }
+
+    private void toggleMute() {
+        isMuted = !isMuted;
+        applyEffectiveVolume();
+        updateMuteVisuals();
+        refreshCurrentTrackLabels();
+        syncEqualizerState();
+    }
+
+    private void applyEffectiveVolume() {
+        if (mediaPlayer == null) return;
+        try {
+            if (isMuted) {
+                mediaPlayer.setVolume(0.0f, 0.0f);
+            } else if (isAudioDucked) {
+                mediaPlayer.setVolume(0.25f, 0.25f);
+            } else {
+                mediaPlayer.setVolume(1.0f, 1.0f);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void updateMuteVisuals() {
+        if (isMuted) {
+            imgBtnMute.setImageResource(R.drawable.ic_ctrl_mute_on);
+            btnMuteClassic.setBackgroundResource(R.drawable.btn_mute_active);
+            btnMuteClassic.setText("MUTE
+ACTIVO");
+            btnMuteClassic.setTextColor(0xFFFFD4DC);
+        } else {
+            imgBtnMute.setImageResource(R.drawable.ic_ctrl_mute_off);
+            btnMuteClassic.setBackgroundResource(R.drawable.btn_nav);
+            btnMuteClassic.setText("MUTE");
+            btnMuteClassic.setTextColor(0xFF00E5FF);
+        }
+    }
+
+    private void cancelAutoFullscreenTimer() {
+        uiHandler.removeCallbacks(autoFullscreenRunnable);
+    }
+
+    private void scheduleAutoFullscreenIfEligible() {
+        cancelAutoFullscreenTimer();
+        if (!autoFullscreenEnabled) return;
+        if (userSeeking) return;
+        if (mediaPlayer == null || !mediaPlayer.isPlaying()) return;
+        if (browserOverlay != null && browserOverlay.getVisibility() == View.VISIBLE) return;
+        if (settingsOverlay != null && settingsOverlay.getVisibility() == View.VISIBLE) return;
+        if (fullscreenVisualizerOverlay != null && fullscreenVisualizerOverlay.getVisibility() == View.VISIBLE) return;
+
+        uiHandler.postDelayed(autoFullscreenRunnable, AUTO_FULLSCREEN_DELAY_MS);
+    }
+
+    private void enterFullscreenVisualizerMode() {
+        if (!autoFullscreenEnabled) return;
+        if (mediaPlayer == null || !mediaPlayer.isPlaying()) return;
+        if (browserOverlay.getVisibility() == View.VISIBLE || settingsOverlay.getVisibility() == View.VISIBLE) return;
+        if (fullscreenVisualizerOverlay.getVisibility() == View.VISIBLE) return;
+
+        refreshCurrentTrackLabels();
+        updateProgressUI();
+
+        fullscreenVisualizerOverlay.setVisibility(View.VISIBLE);
+        AlphaAnimation fadeIn = new AlphaAnimation(0.0f, 1.0f);
+        fadeIn.setDuration(260L);
+        fullscreenVisualizerOverlay.startAnimation(fadeIn);
+
+        txtFsSongTitle.setSelected(true);
+        ApiCompatHelpers.setImmersiveSystemUi(this, true);
+        syncEqualizerState();
+    }
+
+    private void exitFullscreenVisualizerMode() {
+        cancelAutoFullscreenTimer();
+        if (fullscreenVisualizerOverlay != null && fullscreenVisualizerOverlay.getVisibility() == View.VISIBLE) {
+            fullscreenVisualizerOverlay.clearAnimation();
+            fullscreenVisualizerOverlay.setVisibility(View.GONE);
+            ApiCompatHelpers.setImmersiveSystemUi(this, false);
+            txtSongTitle.setSelected(true);
+        }
+        scheduleAutoFullscreenIfEligible();
+    }
+
+    private void syncEqualizerState() {
+        if (equalizerView == null) return;
+        boolean playing = (mediaPlayer != null && mediaPlayer.isPlaying());
+        int seed = 1337;
+        if (currentIndex >= 0 && currentIndex < activePlaylist.size()) {
+            Song s = activePlaylist.get(currentIndex);
+            seed = (s.title != null ? s.title.hashCode() : 1337);
+        }
+        equalizerView.updatePlaybackState(playing, isMuted, safeGetCurrentPosition(), seed);
     }
 
     @SuppressWarnings("deprecation")
@@ -437,7 +818,6 @@ public class MainActivity extends Activity {
         songsByFolder.clear();
         Set<String> seenPaths = new HashSet<String>();
 
-        // 1. Consulta a MediaStore usando ContentUris (funciona en Android 4.1 y cumple Scoped Storage en Android 10-16+)
         try {
             ContentResolver resolver = getContentResolver();
             String[] projection = {
@@ -471,7 +851,6 @@ public class MainActivity extends Activity {
                             : (dataPath != null ? new File(dataPath).getName() : "");
                     if (checkName.length() > 0 && !isSupportedAudio(checkName)) continue;
 
-                    // En Android antiguos (< 29) comprobamos que el archivo fisico siga existiendo
                     if (Build.VERSION.SDK_INT < 29 && dataPath != null) {
                         File f = new File(dataPath);
                         if (!f.exists()) continue;
@@ -496,8 +875,6 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
         }
 
-        // 2. Escaneo directo de almacenamiento local y tarjeta microSD extSdCard (muy util en Samsung GT-I8260
-        // cuando se copian MP3 nuevos y el indexador antiguo de Jelly Bean aun no ha pasado).
         if (Build.VERSION.SDK_INT < 29) {
             String[] candidateRoots = new String[]{
                     Environment.getExternalStorageDirectory().getAbsolutePath(),
@@ -695,10 +1072,13 @@ public class MainActivity extends Activity {
                 try {
                     mediaPlayer.start();
                     isPaused = false;
+                    applyEffectiveVolume();
                     if (currentIndex >= 0 && currentIndex < activePlaylist.size()) {
                         updateTrackLabels(activePlaylist.get(currentIndex), "REPRODUCIENDO");
                     }
                     syncModernPlaybackState();
+                    syncEqualizerState();
+                    scheduleAutoFullscreenIfEligible();
                     return;
                 } catch (Exception ignored) {
                 }
@@ -706,6 +1086,7 @@ public class MainActivity extends Activity {
         }
 
         if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+            scheduleAutoFullscreenIfEligible();
             return;
         }
 
@@ -736,8 +1117,6 @@ public class MainActivity extends Activity {
             mediaPlayer.setAudioStreamType(AudioManager.STREAM_MUSIC);
             mediaPlayer.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
 
-            // En Android moderno (API 29+) priorizamos ContentUri para cumplir Scoped Storage;
-            // en Android 4.1+ usamos ruta directa o ContentUri indistintamente.
             if (Build.VERSION.SDK_INT >= 29 && song.contentUri != null) {
                 mediaPlayer.setDataSource(getApplicationContext(), song.contentUri);
             } else if (song.path != null && song.path.length() > 0) {
@@ -761,23 +1140,29 @@ public class MainActivity extends Activity {
                 }
             });
             mediaPlayer.prepare();
+            applyEffectiveVolume();
             mediaPlayer.start();
 
             isPaused = false;
             saveLastSession(song);
             int durationMs = safeGetDuration();
             updateTrackLabels(song, "REPRODUCIENDO");
-            txtTotalTime.setText(formatTime(durationMs));
+            String totalFormatted = formatTime(durationMs);
+            txtTotalTime.setText(totalFormatted);
+            txtFsTotalTime.setText(totalFormatted);
             updateProgressUI();
 
             syncModernMetadata(song, durationMs);
             syncModernPlaybackState();
+            syncEqualizerState();
+            scheduleAutoFullscreenIfEligible();
         } catch (Exception e) {
             Toast.makeText(this, "No se pudo reproducir: " + song.title, Toast.LENGTH_SHORT).show();
         }
     }
 
     private void pausePlayback() {
+        cancelAutoFullscreenTimer();
         if (mediaPlayer != null && mediaPlayer.isPlaying()) {
             try {
                 mediaPlayer.pause();
@@ -786,12 +1171,17 @@ public class MainActivity extends Activity {
                     updateTrackLabels(activePlaylist.get(currentIndex), "EN PAUSA");
                 }
                 syncModernPlaybackState();
+                syncEqualizerState();
             } catch (Exception ignored) {
             }
         }
     }
 
     private void stopPlayback() {
+        cancelAutoFullscreenTimer();
+        if (fullscreenVisualizerOverlay != null && fullscreenVisualizerOverlay.getVisibility() == View.VISIBLE) {
+            exitFullscreenVisualizerMode();
+        }
         if (mediaPlayer != null) {
             try {
                 if (mediaPlayer.isPlaying()) {
@@ -803,18 +1193,29 @@ public class MainActivity extends Activity {
         }
         isPaused = false;
         seekBar.setProgress(0);
+        seekBarFullscreen.setProgress(0);
         txtCurrentTime.setText("00:00");
+        txtFsCurrentTime.setText("00:00");
         if (currentIndex >= 0 && currentIndex < activePlaylist.size()) {
             updateTrackLabels(activePlaylist.get(currentIndex), "DETENIDO");
         } else {
             txtStatusBadge.setText("•  DETENIDO");
         }
         syncModernPlaybackState();
+        syncEqualizerState();
     }
 
     private void playNext() {
         if (activePlaylist.isEmpty()) return;
-        int nextIdx = (currentIndex + 1) % activePlaylist.size();
+        int nextIdx;
+        if (shuffleEnabled && activePlaylist.size() > 1) {
+            nextIdx = randomGen.nextInt(activePlaylist.size() - 1);
+            if (nextIdx >= currentIndex) {
+                nextIdx++;
+            }
+        } else {
+            nextIdx = (currentIndex + 1) % activePlaylist.size();
+        }
         playSongAtIndex(nextIdx);
     }
 
@@ -822,6 +1223,7 @@ public class MainActivity extends Activity {
         if (activePlaylist.isEmpty()) return;
         if (mediaPlayer != null && safeGetCurrentPosition() > 4000) {
             seekToPosition(0);
+            scheduleAutoFullscreenIfEligible();
             return;
         }
         int prevIdx = (currentIndex - 1 + activePlaylist.size()) % activePlaylist.size();
@@ -843,14 +1245,43 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void refreshCurrentTrackLabels() {
+        if (currentIndex >= 0 && currentIndex < activePlaylist.size()) {
+            updateTrackLabels(activePlaylist.get(currentIndex), lastStateLabel);
+        }
+    }
+
     private void updateTrackLabels(Song song, String stateText) {
-        String trackCounter = (currentIndex + 1) + " / " + activePlaylist.size();
-        txtStatusBadge.setText("•  " + stateText + "  (" + trackCounter + ")");
+        if (song == null) return;
+        lastStateLabel = stateText;
+
+        String trackCounter = (currentIndex + 1) + "/" + activePlaylist.size();
+        StringBuilder badge = new StringBuilder("•  ");
+        if (isMuted) {
+            badge.append("SILENCIADO  •  ");
+        }
+        badge.append(stateText).append(" (").append(trackCounter).append(")");
+        if (shuffleEnabled) {
+            badge.append("  •  ALEAT.");
+        }
+
+        txtStatusBadge.setText(badge.toString());
+        txtStatusBadge.setTextColor(isMuted ? 0xFFFF6B8A : 0xFF00E5FF);
+
         txtSongTitle.setText(song.title);
         String extra = song.artist.length() > 0
-                ? (song.folderName + "  •  " + song.artist)
+                ? (song.artist + "  •  Carpeta: " + song.folderName)
                 : ("Carpeta: " + song.folderName);
         txtFolderInfo.setText(extra);
+
+        // Sincronizar textos de Pantalla Completa
+        String fsHeader = isMuted
+                ? ("EASYMUSIC  •  SILENCIADO  •  PISTA " + trackCounter)
+                : ("EASYMUSIC  •  " + stateText + "  •  PISTA " + trackCounter);
+        txtFsBadge.setText(fsHeader);
+        txtFsBadge.setTextColor(isMuted ? 0xFFFF6B8A : 0xFF10E87B);
+        txtFsSongTitle.setText(song.title);
+        txtFsSongDetails.setText(extra);
     }
 
     private void updateProgressUI() {
@@ -858,11 +1289,20 @@ public class MainActivity extends Activity {
             if (mediaPlayer.isPlaying() || isPaused) {
                 int pos = safeGetCurrentPosition();
                 int dur = safeGetDuration();
-                txtCurrentTime.setText(formatTime(pos));
+                String posStr = formatTime(pos);
+                txtCurrentTime.setText(posStr);
+                txtFsCurrentTime.setText(posStr);
                 if (dur > 0) {
-                    txtTotalTime.setText(formatTime(dur));
+                    String durStr = formatTime(dur);
+                    txtTotalTime.setText(durStr);
+                    txtFsTotalTime.setText(durStr);
                     int progress = (int) ((pos * 1000L) / dur);
                     seekBar.setProgress(progress);
+                    seekBarFullscreen.setProgress(progress);
+                }
+                if (fullscreenVisualizerOverlay != null
+                        && fullscreenVisualizerOverlay.getVisibility() == View.VISIBLE) {
+                    syncEqualizerState();
                 }
             }
         }
@@ -916,11 +1356,21 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (fullscreenVisualizerOverlay != null && fullscreenVisualizerOverlay.getVisibility() == View.VISIBLE) {
+            exitFullscreenVisualizerMode();
+            return;
+        }
+        if (settingsOverlay != null && settingsOverlay.getVisibility() == View.VISIBLE) {
+            settingsOverlay.setVisibility(View.GONE);
+            scheduleAutoFullscreenIfEligible();
+            return;
+        }
         if (browserOverlay != null && browserOverlay.getVisibility() == View.VISIBLE) {
             if (!showingFoldersRoot && songsByFolder.size() > 1) {
                 showFoldersList();
             } else {
                 browserOverlay.setVisibility(View.GONE);
+                scheduleAutoFullscreenIfEligible();
             }
             return;
         }
@@ -930,7 +1380,8 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     protected void onDestroy() {
-        progressHandler.removeCallbacks(progressRunnable);
+        uiHandler.removeCallbacks(progressRunnable);
+        cancelAutoFullscreenTimer();
         try {
             unregisterReceiver(noisyReceiver);
         } catch (Exception ignored) {
@@ -987,10 +1438,10 @@ public class MainActivity extends Activity {
             BrowserItem item = browserItems.get(position);
             if (item.isFolder) {
                 holder.icon.setText("[ ]");
-                holder.icon.setTextColor(0xFFFBBF24);
+                holder.icon.setTextColor(0xFF10E87B); // Verde esmeralda para carpetas
             } else {
                 holder.icon.setText("♫");
-                holder.icon.setTextColor(0xFF00E5FF);
+                holder.icon.setTextColor(0xFF00E5FF); // Cian luminoso para canciones
             }
             holder.title.setText(item.title);
             holder.subtitle.setText(item.subtitle);

@@ -19,16 +19,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Aceptar licencias de Android SDK preinstalado
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Limpiar restos de versiones anteriores y preparar Android SDK
+        run: |
+          rm -rf app/src/main/java/com/coche
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      - name: Configurar Gradle 8.4
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.4'
-
-      - name: Compilar EasyMusic (Firma V1 + V2)
-        run: gradle assembleDebug --no-daemon
+      - name: Instalar Gradle 8.4 y compilar EasyMusic (Firma V1 + V2)
+        run: |
+          curl -sSL https://services.gradle.org/distributions/gradle-8.4-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          /tmp/gradle-8.4/bin/gradle assembleDebug --no-daemon
 
       - name: Preparar archivo EasyMusic.apk
         run: |

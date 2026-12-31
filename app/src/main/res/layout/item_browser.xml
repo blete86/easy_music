@@ -17,7 +17,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="&#9835;"
-        android:textColor="#38BDF8"
+        android:textColor="#00E5FF"
         android:textSize="@dimen/text_list_icon"
         android:textStyle="bold" />
 

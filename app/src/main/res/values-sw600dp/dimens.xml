@@ -5,6 +5,7 @@
     <dimen name="card_radius">22dp</dimen>
     <dimen name="btn_gap">12dp</dimen>
 
+    <dimen name="header_logo_height">36dp</dimen>
     <dimen name="text_status_badge">18sp</dimen>
     <dimen name="text_song_title">36sp</dimen>
     <dimen name="text_folder_info">22sp</dimen>

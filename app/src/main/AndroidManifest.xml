@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Permiso para Android 4.1 a Android 12 (API 16-32) -->
+    <!-- Permiso de lectura de música local para Android 4.1 a Android 12 -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <!-- Permiso granular de solo audio para Android 13, 14, 15+ (API 33+) -->
+    <!-- Permiso granular de solo audio para Android 13, 14, 15+ -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
-    <!-- Evitar que la CPU corte la musica durante reproduccion Bluetooth -->
+    <!-- Evitar cortes de audio durante reproduccion Bluetooth -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-    <!-- Soporte explícito para móviles pequeños, pantallas panorámicas y tablets de 7" a 12"+ -->
     <supports-screens
         android:smallScreens="true"
         android:normalScreens="true"
@@ -18,13 +17,14 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@drawable/ic_launcher"
-        android:label="Música Coche"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="EasyMusic"
         android:theme="@android:style/Theme.Holo.NoActionBar.Fullscreen">
 
         <activity
             android:name=".MainActivity"
-            android:label="Música Coche"
+            android:label="EasyMusic"
             android:launchMode="singleTask"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"

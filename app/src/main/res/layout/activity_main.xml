@@ -2,10 +2,10 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#090E17"
+    android:background="#080D18"
     android:keepScreenOn="true">
 
-    <!-- PANTALLA PRINCIPAL DEL REPRODUCTOR -->
+    <!-- PANTALLA PRINCIPAL EASYMUSIC -->
     <LinearLayout
         android:id="@+id/playerContainer"
         android:layout_width="match_parent"
@@ -13,11 +13,11 @@
         android:orientation="vertical"
         android:padding="@dimen/screen_padding">
 
-        <!-- FRANJA SUPERIOR: Info de pista + Boton adaptable de Lista / Carpetas -->
+        <!-- FRANJA SUPERIOR: Logo EasyMusic + Pista actual + Boton gigante de Carpetas/Lista -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="42"
+            android:layout_weight="43"
             android:background="@drawable/bg_card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
@@ -30,15 +30,34 @@
                 android:orientation="vertical"
                 android:paddingRight="@dimen/screen_padding">
 
-                <TextView
-                    android:id="@+id/txtStatusBadge"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="LISTO PARA REPRODUCIR"
-                    android:textColor="#38BDF8"
-                    android:textSize="@dimen/text_status_badge"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/imgBrandLogo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/header_logo_height"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="EasyMusic"
+                        android:scaleType="fitStart"
+                        android:src="@drawable/logo_easymusic" />
+
+                    <TextView
+                        android:id="@+id/txtStatusBadge"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="10dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:text="•  LISTO PARA REPRODUCIR"
+                        android:textColor="#00E5FF"
+                        android:textSize="@dimen/text_status_badge"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/txtSongTitle"
@@ -60,7 +79,7 @@
                     android:id="@+id/txtFolderInfo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="3dp"
                     android:ellipsize="end"
                     android:singleLine="true"
                     android:text="Sin carpeta seleccionada"
@@ -74,16 +93,16 @@
                 android:layout_height="match_parent"
                 android:background="@drawable/btn_folder"
                 android:text="CARPETAS&#10;/ LISTA"
-                android:textColor="#FFFFFF"
+                android:textColor="#041322"
                 android:textSize="@dimen/text_btn_browser"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- FRANJA CENTRAL: Tiempos grandes y barra deslizante -->
+        <!-- FRANJA CENTRAL: Tiempos grandes y barra de progreso -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="18"
+            android:layout_weight="17"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingLeft="6dp"
@@ -119,7 +138,7 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- FRANJA INFERIOR: 5 Botones gigantes escalables -->
+        <!-- FRANJA INFERIOR: 5 Botones gigantes para uso seguro en el coche -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -146,7 +165,7 @@
                 android:layout_weight="1.15"
                 android:background="@drawable/btn_play"
                 android:text="&#9654;&#10;PLAY"
-                android:textColor="#052E16"
+                android:textColor="#042414"
                 android:textSize="@dimen/text_btn_play"
                 android:textStyle="bold" />
 
@@ -158,7 +177,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/btn_pause"
                 android:text="| |&#10;PAUSA"
-                android:textColor="#451A03"
+                android:textColor="#3B1602"
                 android:textSize="@dimen/text_btn_transport"
                 android:textStyle="bold" />
 
@@ -187,7 +206,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- SELECTOR DE CARPETAS Y CANCIONES A PANTALLA COMPLETA -->
+    <!-- EXPLORADOR DE CARPETAS Y CANCIONES A PANTALLA COMPLETA -->
     <LinearLayout
         android:id="@+id/browserOverlay"
         android:layout_width="match_parent"
@@ -198,7 +217,6 @@
         android:padding="@dimen/screen_padding"
         android:visibility="gone">
 
-        <!-- Cabecera del explorador -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/browser_header_height"
@@ -212,7 +230,7 @@
                 android:layout_marginRight="@dimen/btn_gap"
                 android:background="@drawable/btn_nav"
                 android:text="TODAS"
-                android:textColor="#38BDF8"
+                android:textColor="#00E5FF"
                 android:textSize="@dimen/text_browser_tab"
                 android:textStyle="bold" />
 
@@ -234,7 +252,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:singleLine="true"
-                android:text="Biblioteca musical"
+                android:text="EasyMusic • Biblioteca"
                 android:textColor="#E2E8F0"
                 android:textSize="@dimen/text_browser_header"
                 android:textStyle="bold" />

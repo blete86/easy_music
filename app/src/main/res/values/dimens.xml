@@ -5,7 +5,8 @@
     <dimen name="card_radius">14dp</dimen>
     <dimen name="btn_gap">6dp</dimen>
 
-    <dimen name="text_status_badge">13sp</dimen>
+    <dimen name="header_logo_height">22dp</dimen>
+    <dimen name="text_status_badge">12sp</dimen>
     <dimen name="text_song_title">23sp</dimen>
     <dimen name="text_folder_info">15sp</dimen>
 
@@ -20,8 +21,8 @@
     <dimen name="text_btn_play">20sp</dimen>
 
     <dimen name="browser_header_height">60dp</dimen>
-    <dimen name="browser_tab_width">130dp</dimen>
-    <dimen name="browser_close_width">120dp</dimen>
+    <dimen name="browser_tab_width">126dp</dimen>
+    <dimen name="browser_close_width">118dp</dimen>
     <dimen name="text_browser_tab">15sp</dimen>
     <dimen name="text_browser_header">17sp</dimen>
 
